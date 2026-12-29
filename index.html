@@ -56,7 +56,7 @@ dialog *{box-sizing:border-box}
 <p id="msg" role="status"></p>
 <div id="track"><div id="bar"></div></div>
 <button id="retry" hidden></button>
-<div><button id="aboutbtn" type="button"></button></div>
+<button id="aboutbtn" type="button"></button>
 </div></div>
 <dialog id="about" aria-labelledby="aboutt"></dialog>
 <script>
@@ -67,7 +67,7 @@ dialog *{box-sizing:border-box}
 	Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => Math.min(get(), Math.max(0.75, Math.sqrt(3.5e6 / (innerWidth * innerHeight)))) });
 }
 // The game pack is stored in parts because GitHub limits single files to 100 MB.
-const PACK = {"parts": ["pack-256dda5bcd-0.bin", "pack-256dda5bcd-1.bin", "pack-256dda5bcd-2.bin", "pack-256dda5bcd-3.bin", "pack-256dda5bcd-4.bin", "pack-256dda5bcd-5.bin"]};
+const PACK = {"parts": ["pack-02815c5e1f-0.bin", "pack-02815c5e1f-1.bin", "pack-02815c5e1f-2.bin", "pack-02815c5e1f-3.bin", "pack-02815c5e1f-4.bin", "pack-02815c5e1f-5.bin"]};
 const nativeFetch = window.fetch.bind(window);
 window.fetch = (input, init) => {
 	const url = typeof input === 'string' ? input : input.url;
@@ -96,10 +96,11 @@ window.fetch = (input, init) => {
 </script>
 <script src="index.js"></script>
 <script>
-const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":227145680,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":227148976,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 // Local testing only: ?args=--quality=mobile_lite,--qa=qingqiu
 if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { const q = new URLSearchParams(location.search).get('args'); if (q) CONFIG.args = ['--', ...q.split(',')]; }
 const lang = (navigator.language || 'zh').slice(0, 2);
+const STORE_BASE = 'https://apps.apple.com/app/id';
 const T = {
 	zh: { title: '山海行记', load: '正在载入', first: '首次需下载约 {n} MB，建议使用 Wi-Fi', start: '正在展开山海卷…', fail: '无法启动游戏。', retry: '重新载入', webgl: '这个浏览器不支持 WebGL 2。请换用新版 Chrome、Edge、Safari 或 Firefox。' },
 	en: { title: 'Shanhai Journey', load: 'Loading', first: 'The first visit downloads about {n} MB. Wi-Fi is recommended', start: 'Unrolling the scroll…', fail: 'The game could not start.', retry: 'Reload', webgl: 'This browser does not support WebGL 2. Try a current version of Chrome, Edge, Safari or Firefox.' },
@@ -113,17 +114,17 @@ $('retry').textContent = L.retry;
 $('retry').onclick = () => location.reload();
 // About the author. The title menu opens it too: openAbout(locale), see mode_select.gd.
 const ABOUT = {
-	zh: { title: '关于作者', close: '关闭', bio: '我做游戏，也做旅行、诗词和虚拟陪伴应用。《山海行记》是先秦三部曲的第一部，后两部是《溯源中国》和《先秦时代》。', games: '游戏', apps: '应用', sites: '网站', shj: '山海行记', sy: '溯源中国', xq: '先秦时代', ls: '洛水遗声', vn: '视觉小说 · 网页版', web: '网页版', stay: '准时下班', tabi: '日本文化旅行', pet: '虚拟猫狗', poem: '诗游中国', rec: 'AI 推荐监测', robo: '机器人与 VLA 模型对比' },
-	en: { title: 'About the author', close: 'Close', bio: 'I make games, along with apps for travel, poetry and virtual pets. Shanhai Journey is the first part of a trilogy on early China; it continues in Origins of China and Before the Qin.', games: 'Games', apps: 'Apps', sites: 'Websites', shj: 'Shanhai Journey', sy: 'Origins of China', xq: 'Before the Qin', ls: '洛水遗声', vn: 'Visual novel, in Chinese', web: 'Play in the browser', stay: 'Clock out on time', tabi: 'Japan travel', pet: 'Virtual cats & dogs', poem: 'Poetry in China', rec: 'AI visibility', robo: 'Robots & VLA models compared' },
-	ja: { title: '作者について', close: '閉じる', bio: 'ゲームのほか、旅、詩、バーチャルペットのアプリを作っています。『山海行記』は先秦三部作の第一部で、続く二作は『溯源中国』と『先秦時代』です。', games: 'ゲーム', apps: 'アプリ', sites: 'ウェブサイト', shj: '山海行記', sy: '溯源中国', xq: '先秦時代', ls: '洛水遗声', vn: 'ビジュアルノベル（中国語）', web: 'ブラウザ版', stay: '定時退社', tabi: '日本文化の旅', pet: '犬と猫', poem: '詩で巡る中国', rec: 'AIでの露出', robo: 'ロボットとVLAモデルの比較' }
+	zh: { title: '关于作者', close: '关闭', bio: '我做游戏，也做旅行、诗词和虚拟陪伴应用。《山海行记》是先秦三部曲的第一部，后两部是《溯源中国》和《先秦时代》。', games: '游戏', apps: '应用', sites: '网站', shj: '山海行记', shjWin: 'Windows 桌面版 (.exe)', sy: '溯源中国', xq: '先秦时代', ls: '洛水遗声', vn: '视觉小说 · 网页版', web: '网页版', stay: '准时下班', tabi: '日本文化旅行', pet: '虚拟猫狗', poem: '诗游中国', rec: 'AI 推荐监测', robo: '机器人与 VLA 模型对比' },
+	en: { title: 'About the author', close: 'Close', bio: 'I make games, along with apps for travel, poetry and virtual pets. Shanhai Journey is the first part of a trilogy on early China; it continues in Origins of China and Before the Qin.', games: 'Games', apps: 'Apps', sites: 'Websites', shj: 'Shanhai Journey', shjWin: 'Windows (.exe)', sy: 'Origins of China', xq: 'Before the Qin', ls: '洛水遗声', vn: 'Visual novel, in Chinese', web: 'Play in the browser', stay: 'Clock out on time', tabi: 'Japan travel', pet: 'Virtual cats & dogs', poem: 'Poetry in China', rec: 'AI visibility', robo: 'Robots & VLA models compared' },
+	ja: { title: '作者について', close: '閉じる', bio: 'ゲームのほか、旅、詩、バーチャルペットのアプリを作っています。『山海行記』は先秦三部作の第一部で、続く二作は『溯源中国』と『先秦時代』です。', games: 'ゲーム', apps: 'アプリ', sites: 'ウェブサイト', shj: '山海行記', shjWin: 'Windows 版 (.exe)', sy: '溯源中国', xq: '先秦時代', ls: '洛水遗声', vn: 'ビジュアルノベル（中国語）', web: 'ブラウザ版', stay: '定時退社', tabi: '日本文化の旅', pet: '犬と猫', poem: '詩で巡る中国', rec: 'AIでの露出', robo: 'ロボットとVLAモデルの比較' }
 };
 const openAbout = window.openAbout = l => {
-	const t = ABOUT[l] || ABOUT[lang] || ABOUT.en, d = $('about'), store = 'https://apps.apple.com/app/id', stay = 'https://stayaway-clockout.navyshark128.chatgpt.site/';
+	const t = ABOUT[l] || ABOUT[lang] || ABOUT.en, d = $('about'), store = STORE_BASE, stay = 'https://stayaway-clockout.navyshark128.chatgpt.site/';
 	if (d.open) return;
 	const card = (name, sub, url, tag, img) => `<a target="_blank" rel="noopener noreferrer" href="${url}"><span class="ico" aria-hidden="true">${img ? `<img src="${img}" alt="">` : tag}</span><span>${name}<small>${sub}</small></span><em aria-hidden="true">↗</em></a>`;
 	d.innerHTML = `<div class="sheet"><div class="top"><strong id="aboutt">${t.title}</strong><button type="button" id="aboutx" aria-label="${t.close}">×</button></div>
 <div class="cols"><div><div class="who"><div class="seal" aria-hidden="true">GL</div><h2>Guoqiang Liu</h2></div><p>${t.bio}</p></div>
-<div><h3>${t.games}</h3><div class="links">${card(t.shj, 'App Store', store + '6835015471', '', 'index.icon.png')}${card(t.sy, t.web, 'https://suyuanzhongguo.pages.dev/', '源', 'about-suyuan.png')}${card(t.xq, t.web, 'https://xianqinshidai.pages.dev/', '', 'about-xianqin.png')}${card(t.ls, t.vn, 'https://luoshen.navyshark128.chatgpt.site/', '', 'about-luoshen.jpg')}${card('Stay Away', t.stay, stay, '', 'about-stayaway.png')}</div>
+<div><h3>${t.games}</h3><div class="links">${card(t.shj, 'App Store (macOS / iOS)', store + '6835015471', '', 'index.icon.png')}${card(t.shj, t.shjWin, 'https://github.com/Leonard-Fly/shj/releases/download/v1.7/Shanhaijing-Windows.exe', '', 'index.icon.png')}${card(t.sy, t.web, 'https://suyuanzhongguo.pages.dev/', '源', 'about-suyuan.png')}${card(t.xq, t.web, 'https://xianqinshidai.pages.dev/', '', 'about-xianqin.png')}${card(t.ls, t.vn, 'https://luoshen.navyshark128.chatgpt.site/', '', 'about-luoshen.jpg')}${card('Stay Away', t.stay, stay, '', 'about-stayaway.png')}</div>
 <h3>${t.apps}</h3><div class="links">${card('Tabiji', t.tabi, store + '6843665832', '旅')}${card('3D Pet', t.pet, store + '6846058262', 'Pet')}${card(t.poem, 'App Store', store + '6773267325', '诗')}${card('Recodot', t.rec, store + '6851774026', 'RC')}</div>
 <h3>${t.sites}</h3><div class="links">${card('Recodot', 'recodot.app', 'https://recodot.app/', 'RC')}${card('3D Pet', 'Web', 'https://pet3d.navyshark128.chatgpt.site/', 'Pet')}${card('RoboBench', t.robo, 'https://leonard-fly.github.io/robobench/', '', 'about-robobench.svg')}</div></div></div></div>`;
 	$('aboutx').onclick = () => d.close();
