@@ -23,6 +23,27 @@ h1{margin:0 auto 4px;font-size:32px;font-weight:600;letter-spacing:.08em}
 #bar{height:100%;width:0;background:#c8452f}
 button{font:inherit;margin-top:14px;padding:10px 22px;min-height:44px;border:0;background:#c8452f;color:#fff;cursor:pointer}
 [hidden]{display:none!important}
+#aboutbtn{margin-top:14px;padding:6px 18px;border:1px solid rgba(244,236,216,.55);background:none;color:#f4ecd8;font-size:16px}
+:focus-visible{outline:3px solid #c8952f;outline-offset:2px}
+dialog{--ink:#2b2a26;--soft:#5d5646;--red:#a83426;width:min(960px,94vw);max-width:none;max-height:92dvh;padding:0;overflow:hidden;border:1px solid #6d6247;border-radius:4px;background:#f1e8d2;color:var(--ink);font:16px/1.65 "Songti SC","Noto Serif SC","Hiragino Mincho ProN",Georgia,serif;box-shadow:0 18px 60px #0009;touch-action:auto}
+dialog::backdrop{background:rgba(16,21,19,.72)}
+dialog *{box-sizing:border-box}
+.sheet{display:flex;flex-direction:column;max-height:calc(92dvh - 2px)}
+.top{display:flex;align-items:center;justify-content:space-between;margin:0 24px;padding:8px 0;border-bottom:1px solid #6d624766}
+.top strong{font-size:20px;letter-spacing:.06em}
+.top button{width:44px;height:44px;margin:0 -10px 0 0;padding:0;background:none;color:var(--ink);font-size:26px;line-height:1}
+.cols{display:grid;grid-template-columns:5fr 7fr;gap:32px;padding:20px 24px 26px;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#a3977a transparent}
+.cols>div{min-width:0}.cols p{margin:14px 0 0}
+.who{display:flex;align-items:center;gap:14px}.who h2{margin:0;font-size:25px;font-weight:600}
+.seal{display:grid;place-items:center;flex:0 0 52px;height:52px;border-radius:4px;background:var(--red);color:#f7efdc;font:700 21px Georgia,serif}
+.cols h3{margin:20px 0 8px;font-size:17px;color:#2f5a53}.cols h3:first-child{margin-top:0}
+.links{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.links a{display:flex;align-items:center;gap:11px;min-height:62px;padding:8px 11px;border:1px solid #6d624766;border-radius:4px;background:#f8f1df;color:var(--ink);text-decoration:none;font-weight:600;line-height:1.35}
+.links a:hover{border-color:var(--red)}
+.links span+span{flex:1;min-width:0;overflow-wrap:anywhere}.links small{display:block;font-weight:400;font-size:13px;color:var(--soft)}.links em{font-style:normal;color:var(--red)}
+.ico{flex:0 0 42px;height:42px;display:grid;place-items:center;overflow:hidden;border-radius:9px;background:#3d5f59;color:#f7efdc;font-size:14px}.ico img{width:100%;height:100%;object-fit:cover}
+@media(max-width:700px){.cols{grid-template-columns:1fr;gap:22px;padding:16px 18px 22px}.top{margin:0 18px}}
+@media(max-width:440px){.links{grid-template-columns:1fr}}
 </style>
 <link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
 <link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
@@ -35,7 +56,9 @@ button{font:inherit;margin-top:14px;padding:10px 22px;min-height:44px;border:0;b
 <p id="msg" role="status"></p>
 <div id="track"><div id="bar"></div></div>
 <button id="retry" hidden></button>
+<div><button id="aboutbtn" type="button"></button></div>
 </div></div>
+<dialog id="about" aria-labelledby="aboutt"></dialog>
 <script>
 // Cap the canvas at about 3.5 million pixels: 4K and Retina windows would otherwise halve the frame rate.
 {
@@ -44,7 +67,7 @@ button{font:inherit;margin-top:14px;padding:10px 22px;min-height:44px;border:0;b
 	Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => Math.min(get(), Math.max(0.75, Math.sqrt(3.5e6 / (innerWidth * innerHeight)))) });
 }
 // The game pack is stored in parts because GitHub limits single files to 100 MB.
-const PACK = {"parts": ["pack-fc716fd50f-0.bin", "pack-fc716fd50f-1.bin", "pack-fc716fd50f-2.bin", "pack-fc716fd50f-3.bin", "pack-fc716fd50f-4.bin", "pack-fc716fd50f-5.bin"]};
+const PACK = {"parts": ["pack-256dda5bcd-0.bin", "pack-256dda5bcd-1.bin", "pack-256dda5bcd-2.bin", "pack-256dda5bcd-3.bin", "pack-256dda5bcd-4.bin", "pack-256dda5bcd-5.bin"]};
 const nativeFetch = window.fetch.bind(window);
 window.fetch = (input, init) => {
 	const url = typeof input === 'string' ? input : input.url;
@@ -73,7 +96,7 @@ window.fetch = (input, init) => {
 </script>
 <script src="index.js"></script>
 <script>
-const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":227145072,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":227145680,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 // Local testing only: ?args=--quality=mobile_lite,--qa=qingqiu
 if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { const q = new URLSearchParams(location.search).get('args'); if (q) CONFIG.args = ['--', ...q.split(',')]; }
 const lang = (navigator.language || 'zh').slice(0, 2);
@@ -88,6 +111,28 @@ const say = t => { $('msg').textContent = t; };
 $('title').textContent = L.title;
 $('retry').textContent = L.retry;
 $('retry').onclick = () => location.reload();
+// About the author. The title menu opens it too: openAbout(locale), see mode_select.gd.
+const ABOUT = {
+	zh: { title: '关于作者', close: '关闭', bio: '我做游戏，也做旅行、诗词和虚拟陪伴应用。《山海行记》是先秦三部曲的第一部，第二部是《溯源中国》。', games: '游戏', apps: '应用', sites: '网站', shj: '山海行记', sy: '溯源中国', web: '网页版', stay: '准时下班', tabi: '日本文化旅行', pet: '虚拟猫狗', poem: '诗游中国', rec: 'AI 推荐监测', robo: '机器人与 VLA 模型对比' },
+	en: { title: 'About the author', close: 'Close', bio: 'I make games, along with apps for travel, poetry and virtual pets. Shanhai Journey is the first part of a trilogy on early China; the second is Origins of China.', games: 'Games', apps: 'Apps', sites: 'Websites', shj: 'Shanhai Journey', sy: 'Origins of China', web: 'Play in the browser', stay: 'Clock out on time', tabi: 'Japan travel', pet: 'Virtual cats & dogs', poem: 'Poetry in China', rec: 'AI visibility', robo: 'Robots & VLA models compared' },
+	ja: { title: '作者について', close: '閉じる', bio: 'ゲームのほか、旅、詩、バーチャルペットのアプリを作っています。『山海行記』は先秦三部作の第一部で、第二部は『溯源中国』です。', games: 'ゲーム', apps: 'アプリ', sites: 'ウェブサイト', shj: '山海行記', sy: '溯源中国', web: 'ブラウザ版', stay: '定時退社', tabi: '日本文化の旅', pet: '犬と猫', poem: '詩で巡る中国', rec: 'AIでの露出', robo: 'ロボットとVLAモデルの比較' }
+};
+const openAbout = window.openAbout = l => {
+	const t = ABOUT[l] || ABOUT[lang] || ABOUT.en, d = $('about'), store = 'https://apps.apple.com/app/id', stay = 'https://stayaway-clockout.navyshark128.chatgpt.site/';
+	if (d.open) return;
+	const card = (name, sub, url, tag, img) => `<a target="_blank" rel="noopener noreferrer" href="${url}"><span class="ico" aria-hidden="true">${img ? `<img src="${img}" alt="">` : tag}</span><span>${name}<small>${sub}</small></span><em aria-hidden="true">↗</em></a>`;
+	d.innerHTML = `<div class="sheet"><div class="top"><strong id="aboutt">${t.title}</strong><button type="button" id="aboutx" aria-label="${t.close}">×</button></div>
+<div class="cols"><div><div class="who"><div class="seal" aria-hidden="true">GL</div><h2>Guoqiang Liu</h2></div><p>${t.bio}</p></div>
+<div><h3>${t.games}</h3><div class="links">${card(t.shj, 'App Store', store + '6835015471', '', 'index.icon.png')}${card(t.sy, t.web, 'https://suyuanzhongguo.pages.dev/', '源', 'about-suyuan.png')}${card('Stay Away', t.stay, stay, '', 'about-stayaway.png')}</div>
+<h3>${t.apps}</h3><div class="links">${card('Tabiji', t.tabi, store + '6843665832', '旅')}${card('3D Pet', t.pet, store + '6846058262', 'Pet')}${card(t.poem, 'App Store', store + '6773267325', '诗')}${card('Recodot', t.rec, store + '6851774026', 'RC')}</div>
+<h3>${t.sites}</h3><div class="links">${card('Recodot', 'recodot.app', 'https://recodot.app/', 'RC')}${card('3D Pet', 'Web', 'https://pet3d.navyshark128.chatgpt.site/', 'Pet')}${card('RoboBench', t.robo, 'https://leonard-fly.github.io/robobench/', '', 'about-robobench.svg')}</div></div></div></div>`;
+	$('aboutx').onclick = () => d.close();
+	d.showModal();
+};
+$('about').addEventListener('click', e => { if (e.target === $('about')) $('about').close(); });
+$('about').addEventListener('close', () => { if (!$('cover')) $('canvas').focus(); });
+$('aboutbtn').textContent = (ABOUT[lang] || ABOUT.en).title;
+$('aboutbtn').onclick = () => openAbout();
 document.addEventListener('contextmenu', e => e.preventDefault());
 const fail = e => { console.error(e); say(e === L.webgl ? e : L.fail + '\n' + (e && e.message || e || '')); $('track').hidden = true; $('retry').hidden = false; };
 if (!document.createElement('canvas').getContext('webgl2')) fail(L.webgl);
