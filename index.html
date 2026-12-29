@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>山海行记 · Shanhai Journey</title>
+<meta name="description" content="《山海经》启发的 3D 开放世界游戏，打开浏览器就能玩。">
+<meta property="og:title" content="山海行记 · Shanhai Journey">
+<meta property="og:description" content="《山海经》启发的 3D 开放世界游戏，打开浏览器就能玩。">
+<meta property="og:image" content="https://leonard-fly.github.io/shj/cover.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="index.icon.png">
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#1c2320;touch-action:none;overscroll-behavior:none}
+canvas{display:block;outline:none}
+#cover{position:fixed;inset:0;background:#1c2320 url(cover.jpg) center/cover;color:#f4ecd8;font:17px/1.6 "Songti SC","Noto Serif SC","Hiragino Mincho ProN",serif;transition:opacity .5s}
+#panel{position:absolute;left:0;right:0;bottom:0;padding:64px max(24px,env(safe-area-inset-left)) calc(28px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(16,21,19,.9) 45%)}
+#panel>*{max-width:680px;margin-left:auto;margin-right:auto}
+h1{margin:0 auto 4px;font-size:32px;font-weight:600;letter-spacing:.08em}
+#msg{margin:0 auto 12px;min-height:1.6em;white-space:pre-line}
+#track{height:4px;background:rgba(244,236,216,.25)}
+#bar{height:100%;width:0;background:#c8452f}
+button{font:inherit;margin-top:14px;padding:10px 22px;min-height:44px;border:0;background:#c8452f;color:#fff;cursor:pointer}
+[hidden]{display:none!important}
+</style>
+<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
+<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
+
+</head>
+<body>
+<canvas id="canvas" tabindex="0"></canvas>
+<div id="cover"><div id="panel">
+<h1 id="title">山海行记</h1>
+<p id="msg" role="status"></p>
+<div id="track"><div id="bar"></div></div>
+<button id="retry" hidden></button>
+</div></div>
+<script>
+// Cap the canvas at about 3.5 million pixels: 4K and Retina windows would otherwise halve the frame rate.
+{
+	const real = Object.getOwnPropertyDescriptor(window, 'devicePixelRatio');
+	const get = real && real.get ? () => real.get.call(window) : (v => () => v)(window.devicePixelRatio || 1);
+	Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => Math.min(get(), Math.max(0.75, Math.sqrt(3.5e6 / (innerWidth * innerHeight)))) });
+}
+// The game pack is stored in parts because GitHub limits single files to 100 MB.
+const PACK = {"parts": ["pack-fc716fd50f-0.bin", "pack-fc716fd50f-1.bin", "pack-fc716fd50f-2.bin", "pack-fc716fd50f-3.bin", "pack-fc716fd50f-4.bin", "pack-fc716fd50f-5.bin"]};
+const nativeFetch = window.fetch.bind(window);
+window.fetch = (input, init) => {
+	const url = typeof input === 'string' ? input : input.url;
+	if (!PACK || !/index\.pck$/.test(url.split('?')[0])) return nativeFetch(input, init);
+	let part = 0, reader = null;
+	const open = async (tries = 3) => {
+		for (;;) {
+			try {
+				const r = await nativeFetch(PACK.parts[part]);
+				if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + PACK.parts[part]);
+				return r.body.getReader();
+			} catch (e) { if (--tries <= 0) throw e; await new Promise(f => setTimeout(f, 1500)); }
+		}
+	};
+	return Promise.resolve(new Response(new ReadableStream({
+		async pull(c) {
+			for (;;) {
+				if (!reader) { if (part >= PACK.parts.length) return c.close(); reader = await open(); }
+				const { done, value } = await reader.read();
+				if (!done) return c.enqueue(value);
+				reader = null; part++;
+			}
+		}
+	}), { status: 200, headers: { 'Content-Type': 'application/octet-stream' } }));
+};
+</script>
+<script src="index.js"></script>
+<script>
+const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":227145072,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+// Local testing only: ?args=--quality=mobile_lite,--qa=qingqiu
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { const q = new URLSearchParams(location.search).get('args'); if (q) CONFIG.args = ['--', ...q.split(',')]; }
+const lang = (navigator.language || 'zh').slice(0, 2);
+const T = {
+	zh: { title: '山海行记', load: '正在载入', first: '首次需下载约 {n} MB，建议使用 Wi-Fi', start: '正在展开山海卷…', fail: '无法启动游戏。', retry: '重新载入', webgl: '这个浏览器不支持 WebGL 2。请换用新版 Chrome、Edge、Safari 或 Firefox。' },
+	en: { title: 'Shanhai Journey', load: 'Loading', first: 'The first visit downloads about {n} MB. Wi-Fi is recommended', start: 'Unrolling the scroll…', fail: 'The game could not start.', retry: 'Reload', webgl: 'This browser does not support WebGL 2. Try a current version of Chrome, Edge, Safari or Firefox.' },
+	ja: { title: '山海行記', load: '読み込み中', first: '初回は約 {n} MB をダウンロードします。Wi-Fi をおすすめします', start: '巻物を広げています…', fail: 'ゲームを起動できませんでした。', retry: '再読み込み', webgl: 'このブラウザは WebGL 2 に対応していません。最新の Chrome、Edge、Safari、Firefox をお試しください。' }
+}[lang] || null;
+const L = T || { title: 'Shanhai Journey', load: 'Loading', first: 'The first visit downloads about {n} MB. Wi-Fi is recommended', start: 'Unrolling the scroll…', fail: 'The game could not start.', retry: 'Reload', webgl: 'This browser does not support WebGL 2.' };
+const $ = id => document.getElementById(id);
+const say = t => { $('msg').textContent = t; };
+$('title').textContent = L.title;
+$('retry').textContent = L.retry;
+$('retry').onclick = () => location.reload();
+document.addEventListener('contextmenu', e => e.preventDefault());
+const fail = e => { console.error(e); say(e === L.webgl ? e : L.fail + '\n' + (e && e.message || e || '')); $('track').hidden = true; $('retry').hidden = false; };
+if (!document.createElement('canvas').getContext('webgl2')) fail(L.webgl);
+else {
+	const total = Object.values(CONFIG.fileSizes || {}).reduce((a, b) => a + b, 0);
+	say(L.first.replace('{n}', Math.round(total / 1e6)));
+	new Engine(CONFIG).startGame({
+		onProgress(now, all) {
+			if (!$('bar')) return;
+			const p = Math.min(1, now / (all || total));
+			$('bar').style.width = (p * 100).toFixed(1) + '%';
+			if (p >= 1) say(L.start);
+			else if (p > .02) say(L.load + ' ' + Math.floor(p * 100) + '% · ' + L.first.replace('{n}', Math.round(total / 1e6)));
+		}
+	}).then(() => { $('cover').style.opacity = 0; $('cover').style.pointerEvents = 'none'; setTimeout(() => $('cover').remove(), 600); }, fail);
+}
+</script>
+</body>
+</html>
+
