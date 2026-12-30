@@ -67,7 +67,7 @@ dialog *{box-sizing:border-box}
 	Object.defineProperty(window, 'devicePixelRatio', { configurable: true, get: () => Math.min(get(), Math.max(0.75, Math.sqrt(3.5e6 / (innerWidth * innerHeight)))) });
 }
 // The game pack is stored in parts because GitHub limits single files to 100 MB.
-const PACK = {"parts": ["pack-f8cd6a0488-0.bin", "pack-f8cd6a0488-1.bin", "pack-f8cd6a0488-2.bin", "pack-f8cd6a0488-3.bin", "pack-f8cd6a0488-4.bin", "pack-f8cd6a0488-5.bin"]};
+const PACK = {"parts": ["pack-77f9df8819-0.bin", "pack-77f9df8819-1.bin", "pack-77f9df8819-2.bin", "pack-77f9df8819-3.bin", "pack-77f9df8819-4.bin", "pack-77f9df8819-5.bin"]};
 const nativeFetch = window.fetch.bind(window);
 window.fetch = (input, init) => {
 	const url = typeof input === 'string' ? input : input.url;
@@ -96,7 +96,7 @@ window.fetch = (input, init) => {
 </script>
 <script src="index.js"></script>
 <script>
-const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":240653460,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
+const CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":256541584,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
 // Local testing only: ?args=--quality=mobile_lite,--qa=qingqiu
 if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) { const q = new URLSearchParams(location.search).get('args'); if (q) CONFIG.args = ['--', ...q.split(',')]; }
 const lang = (navigator.language || 'zh').slice(0, 2);
